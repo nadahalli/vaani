@@ -140,6 +140,7 @@ export function renderOnboardingScreen(callbacks: OnboardingCallbacks): HTMLElem
     const card = document.createElement('div');
     card.className = 'exercise-card';
 
+    // Placement test: no correct/wrong feedback, just acknowledge and move on
     if (item.type === 'mcq') {
       card.innerHTML = `
         <p class="question">${item.question}</p>
@@ -152,12 +153,12 @@ export function renderOnboardingScreen(callbacks: OnboardingCallbacks): HTMLElem
         btn.textContent = option;
         btn.addEventListener('click', () => {
           const correct = i === item.correctIndex;
-          optionsList.querySelectorAll('.option-btn').forEach((b, j) => {
+          // Highlight only the selected option (neutral), no correct/wrong reveal
+          optionsList.querySelectorAll('.option-btn').forEach((b) => {
             (b as HTMLButtonElement).disabled = true;
-            if (j === item.correctIndex) b.classList.add('correct');
-            if (j === i && !correct) b.classList.add('wrong');
           });
-          setTimeout(() => advanceAssessment(item.id, correct), 800);
+          btn.classList.add('selected');
+          setTimeout(() => advanceAssessment(item.id, correct), 400);
         });
         optionsList.appendChild(btn);
       });
@@ -165,7 +166,7 @@ export function renderOnboardingScreen(callbacks: OnboardingCallbacks): HTMLElem
       card.innerHTML = `
         <p class="question">${item.question.replace('___', '<span class="text-muted">____</span>')}</p>
         <input type="text" placeholder="Type your answer..." autocomplete="off" autocapitalize="off" />
-        <button class="btn btn-primary btn-full mt-12">Check</button>
+        <button class="btn btn-primary btn-full mt-12">Next</button>
       `;
       const input = card.querySelector('input')!;
       const btn = card.querySelector('button')!;
@@ -180,13 +181,7 @@ export function renderOnboardingScreen(callbacks: OnboardingCallbacks): HTMLElem
         const result = checkAnswer(answer, item.correctAnswer);
         input.disabled = true;
         btn.disabled = true;
-
-        const feedback = document.createElement('div');
-        feedback.className = `feedback ${result.correct ? 'correct' : 'wrong'}`;
-        feedback.textContent = result.correct ? 'Correct!' : `Answer: ${item.correctAnswer}`;
-        card.appendChild(feedback);
-
-        setTimeout(() => advanceAssessment(item.id, result.correct), 1000);
+        setTimeout(() => advanceAssessment(item.id, result.correct), 400);
       };
 
       btn.addEventListener('click', submit);
@@ -197,7 +192,7 @@ export function renderOnboardingScreen(callbacks: OnboardingCallbacks): HTMLElem
       card.innerHTML = `
         <p class="question">Translate: "${item.question}"</p>
         <input type="text" placeholder="Type in German..." autocomplete="off" autocapitalize="off" />
-        <button class="btn btn-primary btn-full mt-12">Check</button>
+        <button class="btn btn-primary btn-full mt-12">Next</button>
       `;
       const input = card.querySelector('input')!;
       const btn = card.querySelector('button')!;
@@ -212,13 +207,7 @@ export function renderOnboardingScreen(callbacks: OnboardingCallbacks): HTMLElem
         const result = checkAnswer(answer, item.correctAnswer);
         input.disabled = true;
         btn.disabled = true;
-
-        const feedback = document.createElement('div');
-        feedback.className = `feedback ${result.correct || result.close ? 'correct' : 'wrong'}`;
-        feedback.textContent = (result.correct || result.close) ? 'Correct!' : `Answer: ${item.correctAnswer}`;
-        card.appendChild(feedback);
-
-        setTimeout(() => advanceAssessment(item.id, result.correct || result.close), 1000);
+        setTimeout(() => advanceAssessment(item.id, result.correct || result.close), 400);
       };
 
       btn.addEventListener('click', submit);
